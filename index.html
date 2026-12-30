@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>둘이서 끝말잇기</title>
-<meta name="claude:search" content="두 사람이 한 기기에서 번갈아 단어를 입력하는 한국어 끝말잇기 게임. 제한 시간 안에 사전에 있는 명사를 이어야 하고 두음법칙을 허용한다. 각자 동물 캐릭터를 고를 수 있고, 원고지 칸에 마지막 단어가 표시되며 시간 초과나 기권으로 승패가 갈리고, 이름별 승패 기록과 월간 랭킹이 그 기기에 남고, 지난달 1위는 보너스 캐릭터를 쓸 수 있다. 이길 때마다 100점을 받고 1000점마다 캐릭터가 더 열린다. 추천 단어가 나오고, 찬송가 가락 배경음악을 켤 수 있다. 워드 체인, 단어 잇기 게임.">
+<meta name="claude:search" content="두 사람 또는 세 사람이 한 기기에서 번갈아 단어를 입력하는 한국어 끝말잇기 게임. 제한 시간 안에 사전에 있는 명사를 이어야 하고 두음법칙을 허용한다. 각자 동물 캐릭터를 고를 수 있고, 원고지 칸에 마지막 단어가 표시되며 시간 초과나 기권으로 승패가 갈리고, 이름별 승패 기록과 월간 랭킹이 그 기기에 남고, 지난달 1위는 보너스 캐릭터를 쓸 수 있다. 이길 때마다 100점을 받고 1000점마다 캐릭터가 더 열린다. 추천 단어가 나오고, 찬송가 가락 배경음악을 켤 수 있다. 워드 체인, 단어 잇기 게임.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@700&family=IBM+Plex+Sans+KR:wght@400;500;600&display=swap">
 <style>
 /* 레이아웃: 한 줄 세로 흐름(최대 480px). 원고지 칸이 화면의 중심, 두 사람은 남색/주홍으로 구분 */
-:root{--bg:#f4f6f8;--card:#fff;--ink:#16223a;--mute:#66708a;--line:#d5dae3;--grid:#c8553d;--p1:#1f4fa3;--p2:#c2410c;--ok:#18794e;
+:root{--bg:#f4f6f8;--card:#fff;--ink:#16223a;--mute:#66708a;--line:#d5dae3;--grid:#c8553d;--p1:#1f4fa3;--p2:#c2410c;--p3:#8b5cf6;--ok:#18794e;
 --display:"Gowun Batang","Nanum Myeongjo",serif;--body:"IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#10151f;--card:#19202d;--ink:#e8ecf4;--mute:#97a1b8;--line:#2e384a;--grid:#e0826d;--p1:#7fa8f5;--p2:#f59a62;--ok:#58c794}}
 :root[data-theme="dark"]{color-scheme:dark;--bg:#10151f;--card:#19202d;--ink:#e8ecf4;--mute:#97a1b8;--line:#2e384a;--grid:#e0826d;--p1:#7fa8f5;--p2:#f59a62;--ok:#58c794}
@@ -40,7 +40,7 @@ header p{margin:2px 0 0;color:var(--mute);font-size:14px}
 .field{display:flex;flex-direction:column;gap:4px}
 .field label,.legend{font-size:13px;color:var(--mute);font-weight:500}
 .field input{border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:var(--bg)}
-#name1{border-left:4px solid var(--p1)}#name2{border-left:4px solid var(--p2)}
+#name1{border-left:4px solid var(--p1)}#name2{border-left:4px solid var(--p2)}#name3{border-left:4px solid var(--p3)}
 .seg{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 .seg button{border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:10px 0;cursor:pointer}
 .seg button[aria-pressed="true"]{background:var(--ink);color:var(--card);border-color:var(--ink);font-weight:600}
@@ -60,10 +60,13 @@ header p{margin:2px 0 0;color:var(--mute);font-size:14px}
 .chars button:disabled{opacity:.3;cursor:not-allowed;filter:grayscale(1)}
 #chars1 button[aria-pressed="true"]{border-color:var(--p1);background:color-mix(in srgb,var(--p1) 16%,transparent)}
 #chars2 button[aria-pressed="true"]{border-color:var(--p2);background:color-mix(in srgb,var(--p2) 16%,transparent)}
+#chars3 button[aria-pressed="true"]{border-color:var(--p3);background:color-mix(in srgb,var(--p3) 16%,transparent)}
 </style>
 <section class="card" id="setup">
+  <div class="field"><span class="legend" id="cntLabel">인원</span><div class="seg" role="group" aria-labelledby="cntLabel" id="counts" style="grid-template-columns:repeat(2,1fr)"><button type="button" data-n="2" aria-pressed="true">2명</button><button type="button" data-n="3" aria-pressed="false">3명</button></div></div>
   <div class="field"><label for="name1">첫 번째 사람</label><input id="name1" maxlength="8" value="선공" autocomplete="off"><input id="cname1" maxlength="20" autocomplete="off" aria-label="첫 번째 사람 캐릭터 이름" placeholder="캐릭터 이름" style="margin-top:4px"><span id="cnote1" style="font-size:13px;color:var(--mute)"></span><button class="ghost pick" id="pick1" type="button" aria-expanded="false" aria-controls="chars1"></button><div class="chars" id="chars1" hidden role="group" aria-label="첫 번째 사람 캐릭터"></div></div>
   <div class="field"><label for="name2">두 번째 사람</label><input id="name2" maxlength="8" value="후공" autocomplete="off"><input id="cname2" maxlength="20" autocomplete="off" aria-label="두 번째 사람 캐릭터 이름" placeholder="캐릭터 이름" style="margin-top:4px"><span id="cnote2" style="font-size:13px;color:var(--mute)"></span><button class="ghost pick" id="pick2" type="button" aria-expanded="false" aria-controls="chars2"></button><div class="chars" id="chars2" hidden role="group" aria-label="두 번째 사람 캐릭터"></div></div>
+  <div class="field" id="field3" hidden><label for="name3">세 번째 사람</label><input id="name3" maxlength="8" value="셋째" autocomplete="off"><input id="cname3" maxlength="20" autocomplete="off" aria-label="세 번째 사람 캐릭터 이름" placeholder="캐릭터 이름" style="margin-top:4px"><span id="cnote3" style="font-size:13px;color:var(--mute)"></span><button class="ghost pick" id="pick3" type="button" aria-expanded="false" aria-controls="chars3"></button><div class="chars" id="chars3" hidden role="group" aria-label="세 번째 사람 캐릭터"></div></div>
   <div class="field">
     <span class="legend" id="limitLabel">한 차례 제한 시간</span>
     <div class="seg" role="group" aria-labelledby="limitLabel" id="limits">
@@ -81,6 +84,7 @@ header p{margin:2px 0 0;color:var(--mute);font-size:14px}
     <li>사전에 있는 명사만 인정합니다. 두 글자 이상이어야 합니다.</li>
     <li>이미 나온 단어는 다시 쓸 수 없습니다.</li>
     <li>두음법칙을 허용합니다. 예: 력 → 역, 로 → 노, 녀 → 여</li>
+    <li>3명일 때는 잇지 못한 사람이 탈락하고, 마지막까지 남은 사람이 이깁니다.</li>
     <li>시간 안에 잇지 못하면 집니다. 틀린 단어를 내도 시간은 계속 갑니다.</li>
   </ul>
 </section>
@@ -94,6 +98,9 @@ header p{margin:2px 0 0;color:var(--mute);font-size:14px}
 .pl .nm{cursor:pointer;font-size:16px;font-weight:600;overflow-wrap:anywhere;text-align:center}
 #pl0.on{opacity:1;border-color:var(--p1);background:color-mix(in srgb,var(--p1) 12%,transparent)}
 #pl1.on{opacity:1;border-color:var(--p2);background:color-mix(in srgb,var(--p2) 12%,transparent)}
+#pl2.on{opacity:1;border-color:var(--p3);background:color-mix(in srgb,var(--p3) 12%,transparent)}
+.pl.dead .av{filter:grayscale(1)}
+.pl.dead .nm{text-decoration:line-through}
 .turn b{font-size:20px}
 .turn{align-items:center;flex-wrap:wrap}
 .mid{display:flex;align-items:center;justify-content:center;gap:14px;flex:1 1 100%}
@@ -110,7 +117,7 @@ header p{margin:2px 0 0;color:var(--mute);font-size:14px}
 .turn .sec{font-variant-numeric:tabular-nums;font-size:26px;font-weight:600}
 .bar{height:8px;background:var(--line);border-radius:4px;overflow:hidden}
 .bar i{display:block;height:100%;width:100%;background:var(--who);transform-origin:left}
-#game{--who:var(--p1)}#game.p2{--who:var(--p2)}
+#game{--who:var(--p1)}#game.p2{--who:var(--p2)}#game.p3{--who:var(--p3)}
 #game{border-top:4px solid var(--who);gap:8px;padding:12px}
 #game .pl{padding:4px 8px}
 #game .sugg{min-height:0}
@@ -133,6 +140,7 @@ header p{margin:2px 0 0;color:var(--mute);font-size:14px}
 .chain{display:flex;flex-wrap:wrap;gap:6px;max-height:132px;overflow-y:auto;padding:0;margin:0;list-style:none}
 .chain li{font-size:14px;padding:3px 9px;border-radius:999px;border:1px solid var(--p1);color:var(--p1)}
 .chain li.p2{border-color:var(--p2);color:var(--p2)}
+.chain li.p3{border-color:var(--p3);color:var(--p3)}
 .ghost{background:none;border:1px solid var(--line);border-radius:8px;padding:10px;color:var(--mute);cursor:pointer}
 </style>
 <section class="card" id="game" hidden>
@@ -150,6 +158,8 @@ header p{margin:2px 0 0;color:var(--mute);font-size:14px}
   <ul class="chain" id="chain" aria-label="지금까지 나온 단어"></ul>
   <div class="sugg" id="sugg1" aria-label="후공 추천 단어" hidden></div>
   <div class="pl" id="pl1"><span class="av"></span><span class="nm"></span><button class="ghost quit" type="button" data-p="1">기권</button></div>
+  <div class="sugg" id="sugg2" aria-label="셋째 추천 단어" hidden></div>
+  <div class="pl" id="pl2" hidden><span class="av"></span><span class="nm"></span><button class="ghost quit" type="button" data-p="2">기권</button></div>
   
 </section>
 
@@ -191,7 +201,7 @@ function startsFor(word) {
 }
 
 let dict = null, byFirst = null;
-let state = { phase: 'setup', names: ['선공', '후공'], chars: [0, 1], cnames: ['', ''], limit: 30, chain: [], turn: 0, end: null };
+let state = { phase: 'setup', n: 2, names: ['선공', '후공', '셋째'], chars: [0, 1, 2], cnames: ['', '', ''], out: [], limit: 30, chain: [], turn: 0, end: null };
 let deadline = 0, ticker = null;
 
 const CHARS = [['🐅', '호랑이'], ['🐇', '토끼'], ['🐈', '고양이'], ['🐕', '강아지'], ['🐢', '거북이'], ['🐿️', '다람쥐'], ['🐧', '펭귄'], ['🐙', '문어'], ['🐘', '코끼리'], ['🦒', '기린'], ['🦆', '오리'], ['🦉', '부엉이'], ['🦔', '고슴도치'], ['🐬', '돌고래'], ['🦖', '공룡'], ['🦜', '앵무새'], ['🐎', '말'], ['🐄', '소'], ['🐖', '돼지'], ['🐑', '양'], ['🐐', '염소'], ['🐓', '닭'], ['🦌', '사슴'], ['🐒', '원숭이'], ['🦘', '캐거루'], ['🐫', '낙타'], ['🦩', '홍학'], ['🦢', '백조'], ['🦭', '물개'], ['🐳', '고래'], ['🦀', '게'], ['🦋', '나비'],
@@ -209,9 +219,16 @@ const CHARS = [['🐅', '호랑이'], ['🐇', '토끼'], ['🐈', '고양이'],
   ['🦸', '슈퍼히어로'], ['🦹', '악당'], ['🧑‍🚀', '우주인'], ['🤴', '왕자'], ['👸', '공주'], ['🎅', '산타'], ['🤡', '광대'], ['🧑‍🎤', '가수']];
 const BONUS_FROM = CHARS.findIndex(c => c[1] === '사자'); // 여기부터는 지난달 1위 전용
 const POINT_FROM = CHARS.findIndex(c => c[1] === '로봇'); // 여기부터는 1000점마다 8종씩 열림
+const VIP = []; // 여기에 적은 이름은 잠긴 캐릭터를 모두 쓸 수 있다
 const needPts = i => (Math.floor((i - POINT_FROM) / 8) + 1) * 1000;
 const pointsOf = name => loadMeta().points?.[name] || 0;
-const roleName = p => { const r = p ? '후공' : '선공'; return state.names[p] === r ? r : `${r} ${state.names[p]}`; };
+// 인원(2~3명) 공통 도우미
+const ROLE = p => state.n === 3 ? ['첫째', '둘째', '셋째'][p] : (p ? '후공' : '선공');
+const nameIn = p => $('name' + (p + 1)).value.trim() || ROLE(p);
+const takenBy = (i, p) => state.chars.some((c, q) => q !== p && q < state.n && c === i);
+const alive = () => [0, 1, 2].filter(q => q < state.n && !state.out.includes(q));
+const nextTurn = from => { for (let k = 1; k <= state.n; k++) { const q = (from + k) % state.n; if (!state.out.includes(q)) return q; } return from; };
+const roleName = p => { const r = ROLE(p); return state.names[p] === r ? r : `${r} ${state.names[p]}`; };
 const cname = p => (state.cnames?.[p] || '').trim() || CHARS[state.chars[p]]?.[1] || '';
 // 캐릭터 이름은 사람 이름별로 2달에 한 번만 바꿀 수 있다
 const monthsSince = at => { const [y, m] = at.split('-').map(Number), d = new Date(); return (d.getFullYear() - y) * 12 + (d.getMonth() + 1 - m); };
@@ -234,14 +251,15 @@ function applyCname(who, wanted) {
 }
 const label = p => `${CHARS[state.chars[p]]?.[0] ?? ''} ${state.names[p]}`;
 function paintChars() {
-  ['chars1', 'chars2'].forEach((id, p) => {
+  ['chars1', 'chars2', 'chars3'].forEach((id, p) => {
     const champ = loadMeta().champ?.name;
-    const mine = ($(p ? 'name2' : 'name1').value.trim() || (p ? '후공' : '선공')) === champ;
-    const pts = pointsOf($(p ? 'name2' : 'name1').value.trim() || (p ? '후공' : '선공'));
-    const isLocked = i => i >= POINT_FROM ? pts < needPts(i) : i >= BONUS_FROM && !mine;
-    if (isLocked(state.chars[p])) state.chars[p] = [0, 1, 2].find(i => i !== state.chars[1 - p]);
+    const mine = nameIn(p) === champ;
+    const pts = pointsOf(nameIn(p));
+    const vip = VIP.includes($('name' + (p + 1)).value.trim());
+    const isLocked = i => !vip && (i >= POINT_FROM ? pts < needPts(i) : i >= BONUS_FROM && !mine);
+    if (isLocked(state.chars[p])) state.chars[p] = [0, 1, 2, 3].find(i => !takenBy(i, p));
     $('cname' + (p + 1)).placeholder = `캐릭터 이름 (비우면 ${CHARS[state.chars[p]][1]})`;
-    const who = $(p ? 'name2' : 'name1').value.trim() || (p ? '후공' : '선공'), lock = cnLock(who), ci = $('cname' + (p + 1));
+    const who = nameIn(p), lock = cnLock(who), ci = $('cname' + (p + 1));
     if (lock) ci.value = lock.name; else if (ci.dataset.locked) ci.value = '';
     ci.dataset.locked = lock ? '1' : '';
     ci.disabled = !!lock;
@@ -252,18 +270,18 @@ function paintChars() {
     [...$(id).children].forEach((b, i) => {
       const locked = isLocked(i);
       b.setAttribute('aria-pressed', i === state.chars[p]);
-      b.disabled = locked || i === state.chars[1 - p];
+      b.disabled = locked || takenBy(i, p);
       b.title = locked ? (i >= POINT_FROM ? `${needPts(i)}점이 필요합니다 (지금 ${pts}점)` : '지난달 랭킹 1위만 쓸 수 있습니다') : b.disabled ? '상대가 고른 캐릭터입니다' : '';
     });
   });
 }
 function buildChars() {
-  ['chars1', 'chars2'].forEach((id, p) => {
+  ['chars1', 'chars2', 'chars3'].forEach((id, p) => {
     $(id).replaceChildren(...CHARS.map(([emoji, name], i) => {
       const b = document.createElement('button');
       b.type = 'button'; b.textContent = emoji; b.setAttribute('aria-label', name);
       b.addEventListener('click', () => {
-        if (state.chars[1 - p] === i) return;
+        if (takenBy(i, p)) return;
         state.chars[p] = i;
         $(id).hidden = true; $('pick' + (p + 1)).setAttribute('aria-expanded', 'false');
         paintChars();
@@ -308,8 +326,9 @@ function suggest(n) {
   return out;
 }
 function paintSugg() {
-  const el = $('sugg' + state.turn), other = $('sugg' + (1 - state.turn)), ws = suggest(3);
-  other.replaceChildren(); other.hidden = true; el.hidden = false;
+  const el = $('sugg' + state.turn), ws = suggest(3);
+  [0, 1, 2].forEach(q => { if (q !== state.turn) { $('sugg' + q).replaceChildren(); $('sugg' + q).hidden = true; } });
+  el.hidden = false;
   const lab = document.createElement('span');
   lab.textContent = ws.length ? `${roleName(state.turn)} 추천` : '추천할 단어가 없습니다.';
   el.replaceChildren(lab, ...ws.map(w => {
@@ -323,7 +342,7 @@ function paintSugg() {
 function chipList(el) {
   el.replaceChildren(...state.chain.map(e => {
     const li = document.createElement('li');
-    li.textContent = e.w; if (e.p) li.className = 'p2';
+    li.textContent = e.w; if (e.p) li.className = 'p' + (e.p + 1);
     return li;
   }));
   el.scrollTop = el.scrollHeight;
@@ -336,11 +355,17 @@ function render() {
   $('result').hidden = state.phase !== 'result';
   if (state.phase === 'game') {
     $('game').classList.toggle('p2', state.turn === 1);
+    $('game').classList.toggle('p3', state.turn === 2);
     $('who').textContent = state.names[state.turn];
-    [0, 1].forEach(p => {
+    [0, 1, 2].forEach(p => {
       const el = $('pl' + p);
+      el.hidden = p >= state.n;
+      if (p >= state.n) return;
+      const dead = state.out.includes(p);
+      el.classList.toggle('dead', dead);
+      el.children[2].disabled = dead;
       el.children[0].textContent = CHARS[state.chars[p]]?.[0] ?? '';
-      el.children[1].textContent = `${state.names[p]}의 ${cname(p)} ✎ · ${recText(state.names[p])}`;
+      el.children[1].textContent = `${state.names[p]}의 ${cname(p)} ✎ · ${recText(state.names[p])}${state.out.includes(p) ? ' · 탈락' : ''}`;
       el.children[1].title = '누르면 캐릭터 이름을 바꿀 수 있습니다';
       el.children[2].setAttribute('aria-label', `${state.names[p]} 기권`);
       el.classList.toggle('on', state.turn === p);
@@ -369,9 +394,9 @@ function render() {
   if (state.phase === 'result' && state.end) {
     const wp = state.end.winner, face = p => CHARS[state.chars[p]]?.[0] ?? '';
     $('winner').textContent = `${face(wp)} ${cname(wp)} · ${roleName(wp)} 승리`;
-    $('loser').textContent = `${face(1 - wp)} ${cname(1 - wp)} · ${roleName(1 - wp)} 패배`;
+    $('loser').textContent = [0, 1, 2].filter(q => q < state.n && q !== wp).map(q => `${face(q)} ${cname(q)} · ${roleName(q)} 패배`).join(' / ');
     $('reason').textContent = state.end.reason;
-    $('record').textContent = `지금까지 ${state.names[0]} ${recText(state.names[0])} · ${state.names[1]} ${recText(state.names[1])}`;
+    $('record').textContent = `지금까지 ${state.names.slice(0, state.n).map(x => `${x} ${recText(x)}`).join(' / ')}`;
     $('examples').textContent = state.end.examples || '';
     chipList($('finalChain'));
     paintRec();
@@ -393,7 +418,7 @@ function tick() {
   $('sandTop').setAttribute('y', 8 + (1 - f) * 32);
   $('sandBot').setAttribute('y', 72 - (1 - f) * 32);
   $('sandFall').style.visibility = f > 0 ? 'visible' : 'hidden';
-  if (left <= 0) finish(1 - state.turn, `${roleName(state.turn)} 님이 ${state.limit}초 안에 잇지 못해 패배했습니다.`, true);
+  if (left <= 0) eliminate(state.turn, `${roleName(state.turn)} 님이 ${state.limit}초 안에 잇지 못했습니다.`, true);
 }
 
 const REC_KEY = 'kkeutmal-records-v1';
@@ -455,17 +480,52 @@ function paintRec() {
   }
 }
 
+// 저장된 상태를 3인용 모양으로 맞춘다(예전 2인용 상태도 그대로 열리게)
+function norm() {
+  const base = ['선공', '후공', '셋째'];
+  state.n = state.n === 3 ? 3 : 2;
+  state.names = [0, 1, 2].map(p => state.names?.[p] || base[p]);
+  state.cnames = [0, 1, 2].map(p => state.cnames?.[p] || '');
+  state.chars = [0, 1, 2].map(p => state.chars?.[p] ?? p);
+  for (let p = 1; p < 3; p++) while (state.chars.slice(0, p).includes(state.chars[p])) state.chars[p] = (state.chars[p] + 1) % BONUS_FROM;
+  state.out = state.out || [];
+}
+function setCount(n) {
+  state.n = n; norm();
+  for (const x of $('counts').children) x.setAttribute('aria-pressed', +x.dataset.n === n);
+  $('field3').hidden = n < 3;
+  const def = n === 3 ? ['첫째', '둘째', '셋째'] : ['선공', '후공', '셋째'];
+  [0, 1, 2].forEach(p => {
+    const el = $('name' + (p + 1));
+    if (['선공', '후공', '첫째', '둘째', '셋째', ''].includes(el.value.trim())) el.value = def[p];
+  });
+  paintChars();
+}
+// 잇지 못했거나 기권한 사람 처리: 두 명이 남아 있었으면 판이 끝나고, 세 명이면 탈락 후 계속한다
+function eliminate(p, reason, showExamples) {
+  if (state.phase !== 'game' || state.out.includes(p)) return;
+  const left = alive().filter(q => q !== p);
+  if (left.length <= 1) return finish(left[0], reason, showExamples);
+  state.out.push(p);
+  $('msg').textContent = `${reason} ${roleName(p)} 님은 탈락하고, 남은 사람끼리 계속합니다.`;
+  if (state.turn === p) { state.turn = nextTurn(p); render(); startTurn(); }
+  else render();
+}
+
 function finish(winner, reason, showExamples) {
   if (state.phase !== 'game') return;
   clearInterval(ticker);
-  const rec = loadRec(), wn = state.names[winner], ln = state.names[1 - winner];
-  if (wn !== ln) {
-    rec[wn] = rec[wn] || { w: 0, l: 0 }; rec[ln] = rec[ln] || { w: 0, l: 0 };
-    rec[wn].w++; rec[ln].l++;
+  const rec = loadRec(), wn = state.names[winner];
+  const lns = state.names.slice(0, state.n).filter((x, q) => q !== winner);
+  if (!lns.includes(wn)) {
+    const bump = r => {
+      r[wn] = r[wn] || { w: 0, l: 0 }; r[wn].w++;
+      for (const ln of lns) { r[ln] = r[ln] || { w: 0, l: 0 }; r[ln].l++; }
+    };
+    bump(rec);
     saveRec(rec);
     const meta = loadMeta(); meta.rec = meta.rec || {};
-    meta.rec[wn] = meta.rec[wn] || { w: 0, l: 0 }; meta.rec[ln] = meta.rec[ln] || { w: 0, l: 0 };
-    meta.rec[wn].w++; meta.rec[ln].l++;
+    bump(meta.rec);
     meta.points = meta.points || {};
     meta.points[wn] = (meta.points[wn] || 0) + 100;
     if (meta.points[wn] % 1000 === 0 && meta.points[wn] <= 3000) reason += ` ${wn} 님이 ${meta.points[wn]}점을 모아 새 캐릭터 8종이 열렸습니다.`;
@@ -483,7 +543,7 @@ function finish(winner, reason, showExamples) {
 }
 
 function newGame() {
-  state.chain = []; state.turn = 0; state.end = null; state.phase = 'game';
+  state.chain = []; state.out = []; state.turn = 0; state.end = null; state.phase = 'game';
   $('msg').textContent = '';
   render(); startTurn();
 }
@@ -502,9 +562,9 @@ function submitWord(raw) {
   $('msg').textContent = '';
   state.chain.push({ w, p: state.turn });
   const player = state.turn;
-  state.turn = 1 - state.turn;
+  state.turn = nextTurn(player);
   if (!unusedWords(startsFor(w), 1).length) {
-    return finish(player, `${w} 뒤에 이을 단어가 없어 ${roleName(1 - player)} 님의 패배입니다.`, false);
+    return finish(player, `${w} 뒤에 이을 단어가 없어 ${alive().filter(q => q !== player).map(roleName).join(', ')} 님의 패배입니다.`, false);
   }
   render(); startTurn();
 }
@@ -515,15 +575,15 @@ $('limits').addEventListener('click', e => {
   for (const x of $('limits').children) x.setAttribute('aria-pressed', x === b);
 });
 $('startBtn').addEventListener('click', () => {
-  state.names = [$('name1').value.trim() || '선공', $('name2').value.trim() || '후공'];
-  state.cnames = [0, 1].map(p => applyCname(state.names[p], $('cname' + (p + 1)).value.trim()).name);
+  state.names = [0, 1, 2].map(p => nameIn(p));
+  state.cnames = [0, 1, 2].map(p => p < state.n ? applyCname(state.names[p], $('cname' + (p + 1)).value.trim()).name : '');
   newGame();
 });
 $('wordForm').addEventListener('submit', e => { e.preventDefault(); if (state.phase === 'game') submitWord($('word').value); });
 document.querySelectorAll('.quit').forEach(b => b.addEventListener('click', () => {
   if (state.phase !== 'game') return;
   const p = +b.dataset.p;
-  finish(1 - p, `${roleName(p)} 님이 기권해 패배했습니다.`, p === state.turn);
+  eliminate(p, `${roleName(p)} 님이 기권했습니다.`, p === state.turn);
 }));
 $('again').addEventListener('click', newGame);
 $('clearRec').addEventListener('click', () => {
@@ -533,9 +593,10 @@ $('clearRec').addEventListener('click', () => {
   meta.rec = {}; meta.lastClear = meta.month; saveMeta(meta);
   paintRec();
 });
-['name1', 'name2'].forEach(id => $(id).addEventListener('input', paintChars));
+['name1', 'name2', 'name3'].forEach(id => $(id).addEventListener('input', paintChars));
+$('counts').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setCount(+b.dataset.n); });
 // 게임 중에도 이름을 누르면 그 자리에서 캐릭터 이름을 바꾼다
-[0, 1].forEach(p => $('pl' + p).children[1].addEventListener('click', () => {
+[0, 1, 2].forEach(p => $('pl' + p).children[1].addEventListener('click', () => {
   if (state.phase !== 'game') return;
   const span = $('pl' + p).children[1];
   if (span.querySelector('input')) return;
@@ -560,11 +621,11 @@ $('clearRec').addEventListener('click', () => {
     if (state.phase === 'game') render();
   });
 }));
-[1, 2].forEach(n => $('pick' + n).addEventListener('click', () => {
+[1, 2, 3].forEach(n => $('pick' + n).addEventListener('click', () => {
   const g = $('chars' + n), open = g.hidden;
-  $('chars1').hidden = $('chars2').hidden = true;
+  $('chars1').hidden = $('chars2').hidden = $('chars3').hidden = true;
   g.hidden = !open;
-  [1, 2].forEach(k => $('pick' + k).setAttribute('aria-expanded', String(!$('chars' + k).hidden)));
+  [1, 2, 3].forEach(k => $('pick' + k).setAttribute('aria-expanded', String(!$('chars' + k).hidden)));
 }));
 $('toSetup').addEventListener('click', () => { state.phase = 'setup'; paintChars(); render(); });
 
@@ -572,7 +633,10 @@ function restore(saved) {
   if (saved && saved.names) {
     state = Object.assign(state, saved);
     $('name1').value = state.names[0]; $('name2').value = state.names[1];
-    $('cname1').value = state.cnames?.[0] || ''; $('cname2').value = state.cnames?.[1] || '';
+    norm();
+    [0, 1, 2].forEach(p => { $('name' + (p + 1)).value = state.names[p]; $('cname' + (p + 1)).value = state.cnames[p]; });
+    for (const x of $('counts').children) x.setAttribute('aria-pressed', +x.dataset.n === state.n);
+    $('field3').hidden = state.n < 3;
     for (const x of $('limits').children) x.setAttribute('aria-pressed', +x.dataset.sec === state.limit);
     if (state.chars[0] === state.chars[1]) state.chars[1] = (state.chars[0] + 1) % CHARS.length;
     paintChars();
@@ -606,23 +670,28 @@ const ODE_A = [[64,1],[64,1],[65,1],[67,1],[67,1],[65,1],[64,1],[62,1],[60,1],[6
 const ODE_B = [[62,1],[62,1],[64,1],[60,1],[62,1],[64,.5],[65,.5],[64,1],[60,1],[62,1],[64,.5],[65,.5],[64,1],[62,1],[60,1],[62,1],[55,2]];
 const T = 1 / 3;
 const SONGS = [
-  { name: '기뻐하며 경배하세', beat: 0.5, notes: [...ODE_A, [64,1.5],[62,.5],[62,2], ...ODE_A, [62,1.5],[60,.5],[60,2], ...ODE_B, ...ODE_A, [62,1.5],[60,.5],[60,2]] },
-  { name: '나 같은 죄인 살리신', beat: 0.6, notes: [[62,1],[67,2],[71,.5],[67,.5],[71,2],[69,1],[67,2],[64,1],[62,2],[62,1],[67,2],[71,.5],[67,.5],[71,2],[69,1],[74,3],[74,2],[71,1],[74,2],[71,T],[74,T],[71,T],[67,2],[62,1],[64,2],[67,.5],[64,.5],[62,2],[62,1],[67,2],[71,.5],[67,.5],[71,2],[69,1],[67,3]] }
+  { name: '기뻐하며 경배하세', beat: 0.62, notes: [...ODE_A, [64,1.5],[62,.5],[62,2], ...ODE_A, [62,1.5],[60,.5],[60,2], ...ODE_B, ...ODE_A, [62,1.5],[60,.5],[60,2]] },
+  { name: '나 같은 죄인 살리신', beat: 0.72, notes: [[62,1],[67,2],[71,.5],[67,.5],[71,2],[69,1],[67,2],[64,1],[62,2],[62,1],[67,2],[71,.5],[67,.5],[71,2],[69,1],[74,3],[74,2],[71,1],[74,2],[71,T],[74,T],[71,T],[67,2],[62,1],[64,2],[67,.5],[64,.5],[62,2],[62,1],[67,2],[71,.5],[67,.5],[71,2],[69,1],[67,3]] }
 ];
 let audio = null, songTimer = null, songIdx = 0;
 function playSong() {
   if (!audio) return;
   const s = SONGS[songIdx++ % SONGS.length];
   let t = audio.currentTime + 0.1;
+  const out = audio.createBiquadFilter();
+  out.type = 'lowpass'; out.frequency.value = 1800;
+  out.connect(audio.destination);
   for (const [m, b] of s.notes) {
     const d = b * s.beat, o = audio.createOscillator(), g = audio.createGain();
-    o.type = 'triangle';
+    o.type = 'sine';
     o.frequency.value = 440 * Math.pow(2, (m - 69) / 12);
     g.gain.setValueAtTime(0.0001, t);
-    g.gain.linearRampToValueAtTime(0.09, t + 0.03);
-    g.gain.exponentialRampToValueAtTime(0.001, t + d * 0.95);
-    o.connect(g); g.connect(audio.destination);
-    o.start(t); o.stop(t + d);
+    // 천천히 커졌다가 다음 음과 겹치며 사라지게 해서 음이 끊기지 않고 이어진다
+    g.gain.linearRampToValueAtTime(0.1, t + Math.min(0.12, d * 0.4));
+    g.gain.setValueAtTime(0.1, t + d * 0.85);
+    g.gain.linearRampToValueAtTime(0.0001, t + d + 0.35);
+    o.connect(g); g.connect(out);
+    o.start(t); o.stop(t + d + 0.4);
     t += d;
   }
   $('bgmNow').textContent = `지금 곡: ${s.name}`;
